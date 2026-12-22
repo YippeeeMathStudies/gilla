@@ -1018,26 +1018,51 @@ function returnToMenu() {
 
 initUI();
 
-const dpad = document.createElement('div');
-dpad.style.cssText = 'position:fixed; bottom:18px; left:18px; width:126px; height:126px; z-index:999;';
-dpad.innerHTML =
-  '<button id="m-up" style="position:absolute; top:0; left:42px; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">▲</button>' +
-  '<button id="m-down" style="position:absolute; bottom:0; left:42px; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">▼</button>' +
-  '<button id="m-left" style="position:absolute; top:42px; left:0; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">◀</button>' +
-  '<button id="m-right" style="position:absolute; top:42px; right:0; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">▶</button>';
-document.body.appendChild(dpad);
+// ==================== SMOOTH MOBILE JOYSTICK ====================
+let joyX = 0, joyY = 0;
+const joyBase = document.createElement('div');
+joyBase.style.cssText = 'position:fixed; bottom:22px; left:22px; width:116px; height:116px; border-radius:50%; background:rgba(255,255,255,0.14); border:2px solid rgba(255,255,255,0.45); z-index:999; touch-action:none;';
+const joyStick = document.createElement('div');
+joyStick.style.cssText = 'position:absolute; top:34px; left:34px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.55); pointer-events:none;';
+joyBase.appendChild(joyStick);
+document.body.appendChild(joyBase);
 
-function setupMoveBtn(id, keyCode) {
-  const btn = document.getElementById(id);
-  btn.addEventListener('touchstart', e => { e.preventDefault(); keys[keyCode] = true; }, { passive: false });
-  btn.addEventListener('touchend', e => { e.preventDefault(); keys[keyCode] = false; }, { passive: false });
-  btn.addEventListener('touchcancel', e => { e.preventDefault(); keys[keyCode] = false; }, { passive: false });
+function updateJoystick(e) {
+  e.preventDefault();
+  const rect = joyBase.getBoundingClientRect();
+  const t = e.touches[0];
+  let dx = t.clientX - (rect.left + rect.width / 2);
+  let dy = t.clientY - (rect.top + rect.height / 2);
+  const maxDist = 36;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxDist) {
+    dx = (dx / dist) * maxDist;
+    dy = (dy / dist) * maxDist;
+  }
+  joyStick.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+  joyX = dx / maxDist;
+  joyY = dy / maxDist;
+
+  keys['ArrowLeft'] = joyX < -0.25;
+  keys['ArrowRight'] = joyX > 0.25;
+  keys['ArrowUp'] = joyY < -0.25;
+  keys['ArrowDown'] = joyY > 0.25;
 }
 
-setupMoveBtn('m-up', 'ArrowUp');
-setupMoveBtn('m-down', 'ArrowDown');
-setupMoveBtn('m-left', 'ArrowLeft');
-setupMoveBtn('m-right', 'ArrowRight');
+function resetJoystick(e) {
+  e.preventDefault();
+  joyStick.style.transform = 'translate(0px, 0px)';
+  joyX = 0; joyY = 0;
+  keys['ArrowLeft'] = false;
+  keys['ArrowRight'] = false;
+  keys['ArrowUp'] = false;
+  keys['ArrowDown'] = false;
+}
+
+joyBase.addEventListener('touchstart', updateJoystick, { passive: false });
+joyBase.addEventListener('touchmove', updateJoystick, { passive: false });
+joyBase.addEventListener('touchend', resetJoystick, { passive: false });
+joyBase.addEventListener('touchcancel', resetJoystick, { passive: false });
 </script>
 </body>
 </html>
