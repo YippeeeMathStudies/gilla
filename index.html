@@ -830,3 +830,137 @@ function drawGilla(x, y, size, fur, cosmeticId) {
   drawCosmetic(x, y - bob, cosmeticId);
   ctx.restore();
 }
+function drawCosmetic(x, y, id) {
+  if (!id || id === 'none') return;
+  ctx.save();
+  if (id === 'tophat') {
+    ctx.fillStyle = '#111'; ctx.fillRect(x - 11, y - 16, 22, 3); ctx.fillRect(x - 7, y - 27, 14, 11);
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 7, y - 19, 14, 2);
+  } else if (id === 'partyhat') {
+    ctx.fillStyle = '#ec4899';
+    ctx.beginPath(); ctx.moveTo(x - 7, y - 14); ctx.lineTo(x + 7, y - 14); ctx.lineTo(x, y - 28); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(x, y - 29, 2.5, 0, Math.PI * 2); ctx.fill();
+  } else if (id === 'crown') {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y - 14); ctx.lineTo(x - 9, y - 23); ctx.lineTo(x - 4, y - 18);
+    ctx.lineTo(x, y - 24); ctx.lineTo(x + 4, y - 18); ctx.lineTo(x + 9, y - 23);
+    ctx.lineTo(x + 9, y - 14); ctx.fill();
+  } else if (id === 'cowboy') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(x - 14, y - 15, 28, 3); ctx.fillRect(x - 7, y - 22, 14, 7);
+  } else if (id === 'ushanka') {
+    ctx.fillStyle = '#57534e'; ctx.fillRect(x - 10, y - 21, 20, 8);
+    ctx.fillRect(x - 12, y - 15, 4, 9); ctx.fillRect(x + 8, y - 15, 4, 9);
+  } else if (id === 'halo') {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(x, y - 24, 9, 3, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (id === 'horns') {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.moveTo(x - 7, y - 14); ctx.lineTo(x - 11, y - 23); ctx.lineTo(x - 3, y - 15); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 7, y - 14); ctx.lineTo(x + 11, y - 23); ctx.lineTo(x + 3, y - 15); ctx.fill();
+  } else if (id === 'shades') {
+    ctx.fillStyle = '#09090b'; ctx.fillRect(x - 9, y - 11, 8, 5);
+    ctx.fillRect(x + 1, y - 11, 8, 5); ctx.fillRect(x - 1, y - 10, 2, 2);
+  } else if (id === 'nvg') {
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(x - 10, y - 12, 20, 6);
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.arc(x - 6, y - 9, 2.2, 0, Math.PI * 2);
+    ctx.arc(x, y - 11, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + 6, y - 9, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === 'monocle') {
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x + 4, y - 8, 3.5, 0, Math.PI * 2); ctx.stroke();
+  } else if (id === 'flashlight') {
+    ctx.fillStyle = '#334155'; ctx.fillRect(x - 5, y - 16, 10, 4);
+    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(x, y - 14, 2.5, 0, Math.PI * 2); ctx.fill();
+  } else if (id === 'chain') {
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y + 1, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+  } else if (id === 'backpack') {
+    ctx.fillStyle = '#b45309'; ctx.fillRect(x - 9, y - 2, 18, 10);
+  } else if (id === 'bowtie') {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 6, y - 2); ctx.lineTo(x - 6, y + 6); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x + 6, y - 2); ctx.lineTo(x + 6, y + 6); ctx.fill();
+  } else if (id === 'scarf') {
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 9, y - 1, 18, 4); ctx.fillRect(x + 3, y + 2, 4, 8);
+  }
+  ctx.restore();
+}
+
+function drawMonster(x, y, size, sprite, fallbackColor) {
+  if (sprite && sprite.loaded) {
+    ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+  } else {
+    ctx.fillStyle = fallbackColor;
+    ctx.beginPath(); ctx.arc(x, y, size * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = fallbackColor;
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.25, y); ctx.lineTo(x - size * 0.5, y + size * 0.35);
+    ctx.moveTo(x + size * 0.25, y); ctx.lineTo(x + size * 0.5, y + size * 0.35);
+    ctx.stroke();
+    ctx.fillStyle = '#ff2a2a';
+    ctx.fillRect(x - 6, y - 5, 4, 4); ctx.fillRect(x + 2, y - 5, 4, 4);
+  }
+}
+
+function endRound(won, reason) {
+  gameState = 'END';
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+
+  const title = document.getElementById('end-title');
+  const reasonEl = document.getElementById('end-reason');
+  const rewardEl = document.getElementById('end-reward');
+
+  let earned = 0;
+  if (won) {
+    title.textContent = 'VICTORY!';
+    title.style.color = '#22c55e';
+    earned = playerRole === 'monster' ? 150 : 100;
+  } else {
+    title.textContent = 'SIGNAL LOST';
+    title.style.color = '#ff2a2a';
+    earned = 25;
+  }
+
+  saveData.coins += earned;
+  saveGame();
+
+  reasonEl.textContent = reason;
+  rewardEl.textContent = '+' + earned + ' Monke Coins (Total: ' + saveData.coins + ')';
+}
+
+function returnToMenu() {
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+  initUI();
+}
+
+initUI();
+
+const dpad = document.createElement('div');
+dpad.style.cssText = 'position:fixed; bottom:18px; left:18px; width:126px; height:126px; z-index:999;';
+dpad.innerHTML =
+  '<button id="m-up" style="position:absolute; top:0; left:42px; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">▲</button>' +
+  '<button id="m-down" style="position:absolute; bottom:0; left:42px; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">▼</button>' +
+  '<button id="m-left" style="position:absolute; top:42px; left:0; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">◀</button>' +
+  '<button id="m-right" style="position:absolute; top:42px; right:0; width:42px; height:42px; font-size:18px; background:rgba(255,255,255,0.2); color:#fff; border:2px solid #fff; border-radius:8px;">▶</button>';
+document.body.appendChild(dpad);
+
+function setupMoveBtn(id, keyCode) {
+  const btn = document.getElementById(id);
+  btn.addEventListener('touchstart', e => { e.preventDefault(); keys[keyCode] = true; }, { passive: false });
+  btn.addEventListener('touchend', e => { e.preventDefault(); keys[keyCode] = false; }, { passive: false });
+  btn.addEventListener('touchcancel', e => { e.preventDefault(); keys[keyCode] = false; }, { passive: false });
+}
+
+setupMoveBtn('m-up', 'ArrowUp');
+setupMoveBtn('m-down', 'ArrowDown');
+setupMoveBtn('m-left', 'ArrowLeft');
+setupMoveBtn('m-right', 'ArrowRight');
+</script>
+</body>
+</html>
