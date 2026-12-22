@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GILLA: Be The Monster</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #08080a;
+    color: #f0f0f0;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative;
+    width: 960px;
+    height: 640px;
+    border: 3px solid #2a2a32;
+    background: #000;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 10, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 10;
+  }
+  .hidden { display: none !important; }
+  h1 {
+    font-size: 48px;
+    letter-spacing: 4px;
+    color: #ff2a2a;
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #440000;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: #999;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .coin-bar {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: #18181f;
+    border: 2px solid #eab308;
+    color: #facc15;
+    padding: 7px 14px;
+    font-weight: bold;
+    font-size: 15px;
+    border-radius: 6px;
+  }
+  .btn {
+    background: #1f1f26;
+    color: #fff;
+    border: 2px solid #555;
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 6px;
+    transition: 0.15s;
+    text-transform: uppercase;
+  }
+  .btn:hover { background: #ff2a2a; border-color: #ff2a2a; color: #000; }
+  .btn-play {
+    background: #22c55e;
+    border-color: #22c55e;
+    color: #051b0d;
+    font-size: 20px;
+    padding: 13px 34px;
+  }
+  .btn-play:hover { background: #4ade80; border-color: #4ade80; }
+  .tab-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    background: #181820;
+    border: 2px solid #333;
+    color: #aaa;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .tab-btn.active { border-color: #22c55e; color: #22c55e; background: #112418; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 880px;
+    max-height: 410px;
+    overflow-y: auto;
+    padding: 6px;
+    margin-bottom: 10px;
+  }
+  .grid-5 { grid-template-columns: repeat(5, 1fr); }
+  .card {
+    background: #141419;
+    border: 2px solid #2e2e38;
+    padding: 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: 0.15s;
+  }
+  .card:hover { border-color: #888; }
+  .card.selected { border-color: #22c55e; background: #132419; }
+  .card.locked { opacity: 0.78; }
+  .card img, .card .fallback-icon {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    margin-bottom: 6px;
+  }
+  .card-title { font-weight: bold; font-size: 14px; margin-bottom: 3px; }
+  .card-ability { font-size: 11px; color: #aaa; margin-bottom: 6px; min-height: 26px; }
+  .card-price {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #222;
+    color: #facc15;
+  }
+  .card-price.owned { color: #4ade80; }
+  .map-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .map-btn {
+    padding: 8px 14px;
+    font-size: 14px;
+    border: 2px solid #333;
+    background: #141419;
+    color: #ccc;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+  }
+  .map-btn.active { border-color: #eab308; color: #facc15; background: #242011; }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000;
+    z-index: 5;
+  }
+  .controls-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 16px;
+    right: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #aaa;
+    text-shadow: 1px 1px 0 #000;
+    pointer-events: none;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="canvas" width="960" height="640"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="hud-role">ROLE: GILLA</div>
+    <div id="hud-timer">02:00</div>
+    <div id="hud-status">ALIVE: 5/5</div>
+  </div>
+  <div id="controls-hint" class="controls-hint hidden"></div>
+
+  <!-- MAIN MENU -->
+  <div id="menu-screen" class="overlay">
+    <div class="coin-bar">🪙 <span id="coin-display">0</span> Monke Coins</div>
+    <h1>GILLA</h1>
+    <div class="subtitle">BE THE MONSTER • SURVIVE OR HUNT</div>
+
+    <div style="margin-bottom: 6px; font-size: 13px; color: #aaa;">SELECT MAP (OR RANDOM)</div>
+    <div class="map-row" id="map-selector"></div>
+
+    <div style="margin-top: 8px;">
+      <button class="btn btn-play" onclick="startRoulette()">▶ PLAY MATCH</button>
+      <button class="btn" onclick="openShop('monsters')">🛒 SHOP & LOCKER</button>
+    </div>
+    <div style="margin-top: 16px; font-size: 12px; color: #666;">
+      Gilla: WASD/Arrows Move • SHIFT Sprint<br>
+      Monster: WASD/Arrows Move • CLICK/F Ability • SPACE Sonar Ping
+    </div>
+  </div>
+
+  <!-- SHOP & LOCKER -->
+  <div id="shop-screen" class="overlay hidden">
+    <div class="coin-bar">🪙 <span id="shop-coin-display">0</span> Monke Coins</div>
+    <h2 style="color:#ff2a2a; letter-spacing:2px; margin-bottom: 8px;">MONKE SHOP & LOCKER</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-monsters" onclick="switchShopTab('monsters')">👹 MONSTERS (8)</button>
+      <button class="tab-btn" id="tab-fur" onclick="switchShopTab('fur')">🎨 FUR COLORS (8)</button>
+      <button class="tab-btn" id="tab-cosmetics" onclick="switchShopTab('cosmetics')">🎩 COSMETICS (15)</button>
+    </div>
+    <div class="grid" id="shop-grid"></div>
+    <button class="btn" onclick="closeShop()">← BACK TO MENU</button>
+  </div>
+
+  <!-- ROLE ROULETTE -->
+  <div id="roulette-screen" class="overlay hidden">
+    <div style="font-size: 18px; color: #aaa; margin-bottom: 12px;">SELECTING ROLE...</div>
+    <div id="roulette-text" style="font-size: 44px; font-weight: bold; color: #facc15;">GILLA</div>
+    <div id="roulette-sub" style="margin-top: 12px; color: #888;"></div>
+  </div>
+
+  <!-- END ROUND SCREEN -->
+  <div id="end-screen" class="overlay hidden">
+    <h1 id="end-title">SIGNAL LOST</h1>
+    <div id="end-reason" class="subtitle" style="font-size: 18px; color: #ddd;"></div>
+    <div id="end-reward" style="font-size: 22px; color: #facc15; margin-bottom: 24px;">+0 Monke Coins</div>
+    <div>
+      <button class="btn btn-play" onclick="startRoulette()">NEXT ROUND</button>
+      <button class="btn" onclick="returnToMenu()">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+<script>
+// ==================== SAVE DATA & CATALOGS ====================
+const MONSTERS = [
+  { id: 'grinner', name: 'Grinner', price: 0, file: 'assets/grinner.png', color: '#cbd5e1', speed: 3.1, ability: 'Claw Lunge (Burst speed)', cd: 4.5 },
+  { id: 'robot', name: 'Robot', price: 300, file: 'assets/robot.png', color: '#991b1b', speed: 2.95, ability: 'Overdrive Phase (Dash thru walls)', cd: 6.0 },
+  { id: 'rot', name: 'Rot', price: 500, file: 'assets/rot.png', color: '#4d7c0f', speed: 2.85, ability: 'Hollow Screech (Stuns nearby Gillas)', cd: 7.0 },
+  { id: 'crush', name: 'Crush', price: 650, file: 'assets/crush.png', color: '#1e1b18', speed: 2.75, ability: 'Heavy Slam (Shockwave knockback)', cd: 5.5 },
+  { id: 'miner', name: 'Miner Monster', price: 650, file: 'assets/miner.png', color: '#7f1d1d', speed: 3.05, ability: 'Pickaxe Frenzy (Long sprint)', cd: 6.0 },
+  { id: 'drill', name: 'Drill Monster', price: 700, file: 'assets/drill.png', color: '#dc2626', speed: 2.85, ability: 'Drill Charge (High-speed straight rush)', cd: 5.0 },
+  { id: 'skewer', name: 'Skewer Monster', price: 900, file: 'assets/skewer.png', color: '#b91c1c', speed: 3.0, ability: 'Twin-Blade Dash (Wide lethal slash)', cd: 5.0 },
+  { id: 'grappler', name: 'Grappler Monster', price: 1000, file: 'assets/grappler.png', color: '#450a0a', speed: 2.8, ability: 'Hook Yank (Pulls Gilla in range)', cd: 6.5 }
+];
+
+const FUR_COLORS = [
+  { id: 'green', name: 'Classic Green', price: 0, hex: '#3ca832', hue: 0, sat: 100, bright: 100 },
+  { id: 'blue', name: 'Cobalt Blue', price: 150, hex: '#2563eb', hue: 110, sat: 140, bright: 105 },
+  { id: 'red', name: 'Crimson Red', price: 150, hex: '#dc2626', hue: 245, sat: 150, bright: 95 },
+  { id: 'purple', name: 'Toxic Purple', price: 200, hex: '#9333ea', hue: 165, sat: 140, bright: 100 },
+  { id: 'orange', name: 'Sunset Orange', price: 200, hex: '#ea580c', hue: 280, sat: 160, bright: 110 },
+  { id: 'gold', name: 'Banana Gold', price: 300, hex: '#eab308', hue: 315, sat: 160, bright: 120 },
+  { id: 'black', name: 'Shadow Black', price: 450, hex: '#18181b', hue: 0, sat: 0, bright: 32 },
+  { id: 'white', name: 'Arctic White', price: 450, hex: '#f8fafc', hue: 0, sat: 0, bright: 185 }
+];
+
+const COSMETICS = [
+  { id: 'none', name: 'No Cosmetic', price: 0, icon: '🚫', desc: 'Clean default Gilla' },
+  { id: 'partyhat', name: 'Party Hat', price: 100, icon: '🎉', desc: 'Festive striped cone hat' },
+  { id: 'tophat', name: 'Top Hat', price: 150, icon: '🎩', desc: 'Classic gentleman top hat' },
+  { id: 'bowtie', name: 'Red Bowtie', price: 150, icon: '🎀', desc: 'Dapper crimson bowtie' },
+  { id: 'shades', name: 'Cool Shades', price: 200, icon: '🕶️', desc: 'Pitch-black sunglasses' },
+  { id: 'scarf', name: 'Winter Scarf', price: 200, icon: '🧣', desc: 'Cozy red neck scarf' },
+  { id: 'cowboy', name: 'Cowboy Hat', price: 250, icon: '🤠', desc: 'Wide-brim frontier hat' },
+  { id: 'ushanka', name: 'Ushanka Hat', price: 300, icon: '🪖', desc: 'Warm fur ear-flap hat' },
+  { id: 'monocle', name: 'Gold Monocle', price: 300, icon: '🧐', desc: 'Fancy single-eye glass' },
+  { id: 'backpack', name: 'Survival Pack', price: 350, icon: '🎒', desc: 'Tactical explorer bag' },
+  { id: 'flashlight', name: 'Headlamp', price: 400, icon: '🔦', desc: 'Strapped mining lamp' },
+  { id: 'chain', name: 'Monke Chain', price: 500, icon: '⛓️', desc: 'Heavy 24k gold necklace' },
+  { id: 'horns', name: 'Imp Horns', price: 600, icon: '😈', desc: 'Curved red demon horns' },
+  { id: 'nvg', name: 'Night Goggles', price: 750, icon: '🥽', desc: 'Glowing green tactical visor' },
+  { id: 'halo', name: 'Angel Halo', price: 850, icon: '😇', desc: 'Floating golden ring' },
+  { id: 'crown', name: 'King Crown', price: 1000, icon: '👑', desc: 'Royal jeweled gold crown' }
+];
+
+const MAPS = [
+  { id: 'random', name: '🎲 Random' },
+  { id: 'facility', name: 'Facility', bg: '#111318', wall: '#2c3340', floorLine: '#1a1e26' },
+  { id: 'backrooms', name: 'Backrooms', bg: '#2b2614', wall: '#857536', floorLine: '#38311a' },
+  { id: 'warehouse', name: 'Warehouse', bg: '#161412', wall: '#574332', floorLine: '#211d1a' },
+  { id: 'forest', name: 'Forest', bg: '#09120b', wall: '#1b3820', floorLine: '#0f1f12' },
+  { id: 'school', name: 'School', bg: '#14171a', wall: '#3b4a59', floorLine: '#1d2226' }
+];
+
+let saveData = JSON.parse(localStorage.getItem('gillaSaveV2')) || {
+  coins: 0,
+  unlockedMonsters: ['grinner'],
+  equippedMonster: 'grinner',
+  unlockedFur: ['green'],
+  equippedFur: 'green',
+  unlockedCosmetics: ['none'],
+  equippedCosmetic: 'none'
+};
+
+function saveGame() {
+  localStorage.setItem('gillaSaveV2', JSON.stringify(saveData));
+  document.getElementById('coin-display').textContent = saveData.coins;
+  document.getElementById('shop-coin-display').textContent = saveData.coins;
+}
+
+const sprites = {};
+function loadSprite(key, src) {
+  const img = new Image();
+  img.loaded = false;
+  img.onload = () => { img.loaded = true; };
+  img.src = src;
+  sprites[key] = img;
+}
+loadSprite('gilla', 'assets/gilla.png');
+MONSTERS.forEach(m => loadSprite(m.id, m.file));
+// ==================== WEB AUDIO HORROR SYNTH ====================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'sonar') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.6);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    osc.start(now); osc.stop(now + 0.6);
+  } else if (type === 'takedown') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc.start(now); osc.stop(now + 0.55);
+  } else if (type === 'ability') {
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.3);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    osc.start(now); osc.stop(now + 0.3);
+  } else if (type === 'buy') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.setValueAtTime(780, now + 0.08);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.start(now); osc.stop(now + 0.25);
+  }
+}
+
+// ==================== UI & SHOP LOGIC ====================
+let selectedMapId = 'random';
+let currentShopTab = 'monsters';
+
+function initUI() {
+  saveGame();
+  const mapRow = document.getElementById('map-selector');
+  mapRow.innerHTML = '';
+  MAPS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'map-btn' + (m.id === selectedMapId ? ' active' : '');
+    btn.textContent = m.name;
+    btn.onclick = () => {
+      selectedMapId = m.id;
+      initUI();
+    };
+    mapRow.appendChild(btn);
+  });
+}
+
+function openShop(tab) {
+  currentShopTab = tab || 'monsters';
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('shop-screen').classList.remove('hidden');
+  switchShopTab(currentShopTab);
+}
+
+function closeShop() {
+  document.getElementById('shop-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+}
+
+function switchShopTab(tab) {
+  currentShopTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  renderShop();
+}
+
+function buildShopCard(iconHtml, title, desc, owned, equipped, price, onClick) {
+  const card = document.createElement('div');
+  card.className = 'card' + (equipped ? ' selected' : '') + (!owned ? ' locked' : '');
+  const statusText = equipped ? '✔ EQUIPPED' : (owned ? 'EQUIP' : '🪙 ' + price);
+  const priceClass = owned ? 'card-price owned' : 'card-price';
+
+  card.innerHTML = iconHtml;
+
+  const tDiv = document.createElement('div');
+  tDiv.className = 'card-title';
+  tDiv.textContent = title;
+
+  const aDiv = document.createElement('div');
+  aDiv.className = 'card-ability';
+  aDiv.textContent = desc;
+
+  const pDiv = document.createElement('div');
+  pDiv.className = priceClass;
+  pDiv.textContent = statusText;
+
+  card.appendChild(tDiv);
+  card.appendChild(aDiv);
+  card.appendChild(pDiv);
+  card.onclick = onClick;
+  return card;
+}
+
+function renderShop() {
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = '';
+  grid.className = currentShopTab === 'cosmetics' ? 'grid grid-5' : 'grid';
+
+  if (currentShopTab === 'monsters') {
+    MONSTERS.forEach(m => {
+      const owned = saveData.unlockedMonsters.includes(m.id);
+      const equipped = saveData.equippedMonster === m.id;
+      const iconHtml = '<img src="' + m.file + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
+        '<div class="fallback-icon" style="display:none; background:' + m.color + '; border-radius:50%; align-items:center; justify-content:center; font-size:24px;">👹</div>';
+      grid.appendChild(buildShopCard(iconHtml, m.name, m.ability, owned, equipped, m.price, () => {
+        if (owned) { saveData.equippedMonster = m.id; saveGame(); renderShop(); }
+        else if (saveData.coins >= m.price) {
+          saveData.coins -= m.price; saveData.unlockedMonsters.push(m.id); saveData.equippedMonster = m.id;
+          playSound('buy'); saveGame(); renderShop();
+        }
+      }));
+    });
+  } else if (currentShopTab === 'fur') {
+    FUR_COLORS.forEach(f => {
+      const owned = saveData.unlockedFur.includes(f.id);
+      const equipped = saveData.equippedFur === f.id;
+      const iconHtml = '<div class="fallback-icon" style="display:flex; background:' + f.hex + '; border:2px solid #fff; border-radius:50%; align-items:center; justify-content:center; font-size:24px;">🐒</div>';
+      grid.appendChild(buildShopCard(iconHtml, f.name, 'Gilla Fur Color', owned, equipped, f.price, () => {
+        if (owned) { saveData.equippedFur = f.id; saveGame(); renderShop(); }
+        else if (saveData.coins >= f.price) {
+          saveData.coins -= f.price; saveData.unlockedFur.push(f.id); saveData.equippedFur = f.id;
+          playSound('buy'); saveGame(); renderShop();
+        }
+      }));
+    });
+  } else if (currentShopTab === 'cosmetics') {
+    COSMETICS.forEach(c => {
+      const owned = saveData.unlockedCosmetics.includes(c.id);
+      const equipped = saveData.equippedCosmetic === c.id;
+      const iconHtml = '<div class="fallback-icon" style="display:flex; background:#1e1e26; border-radius:10px; align-items:center; justify-content:center; font-size:28px;">' + c.icon + '</div>';
+      grid.appendChild(buildShopCard(iconHtml, c.name, c.desc, owned, equipped, c.price, () => {
+        if (owned) { saveData.equippedCosmetic = c.id; saveGame(); renderShop(); }
+        else if (saveData.coins >= c.price) {
+          saveData.coins -= c.price; saveData.unlockedCosmetics.push(c.id); saveData.equippedCosmetic = c.id;
+          playSound('buy'); saveGame(); renderShop();
+        }
+      }));
+    });
+  }
+}
+// ==================== MAP GENERATOR ====================
+function buildMapWalls(mapId) {
+  const walls = [];
+  walls.push({ x: 0, y: 0, w: 960, h: 20 });
+  walls.push({ x: 0, y: 620, w: 960, h: 20 });
+  walls.push({ x: 0, y: 0, w: 20, h: 640 });
+  walls.push({ x: 940, y: 0, w: 20, h: 640 });
+
+  if (mapId === 'facility') {
+    walls.push({ x: 160, y: 100, w: 220, h: 24 }, { x: 160, y: 100, w: 24, h: 160 });
+    walls.push({ x: 580, y: 100, w: 220, h: 24 }, { x: 776, y: 100, w: 24, h: 160 });
+    walls.push({ x: 160, y: 516, w: 220, h: 24 }, { x: 160, y: 380, w: 24, h: 160 });
+    walls.push({ x: 580, y: 516, w: 220, h: 24 }, { x: 776, y: 380, w: 24, h: 160 });
+    walls.push({ x: 420, y: 240, w: 120, h: 160 });
+  } else if (mapId === 'backrooms') {
+    for (let x = 160; x <= 760; x += 150) {
+      walls.push({ x: x, y: 90, w: 20, h: 170 });
+      walls.push({ x: x, y: 380, w: 20, h: 170 });
+    }
+    walls.push({ x: 240, y: 290, w: 180, h: 20 }, { x: 540, y: 330, w: 180, h: 20 });
+  } else if (mapId === 'warehouse') {
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 4; col++) {
+        walls.push({ x: 150 + col * 190, y: 120 + row * 165, w: 90, h: 65 });
+      }
+    }
+  } else if (mapId === 'forest') {
+    const trees = [, [280, 90], [450, 140], [650, 100], [800, 150],
+, [310, 280], [620, 310], [810, 330], [180, 490],
+, [540, 510], [740, 480], [470, 390]
+    ];
+    trees.forEach(t => walls.push({ x: t[0], y: t[1], w: 46, h: 46 }));
+  } else if (mapId === 'school') {
+    walls.push({ x: 120, y: 210, w: 280, h: 22 }, { x: 560, y: 210, w: 280, h: 22 });
+    walls.push({ x: 120, y: 408, w: 280, h: 22 }, { x: 560, y: 408, w: 280, h: 22 });
+    walls.push({ x: 310, y: 20, w: 22, h: 130 }, { x: 630, y: 20, w: 22, h: 130 });
+    walls.push({ x: 310, y: 490, w: 22, h: 130 }, { x: 630, y: 490, w: 22, h: 130 });
+  }
+  return walls;
+}
+
+// ==================== GAME ENGINE STATE ====================
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = 'MENU';
+let playerRole = 'gilla';
+let currentMap = MAPS[1];
+let walls = [];
+let entities = [];
+let outlines = [];
+let particles = [];
+let roundTime = 120;
+let lastTimestamp = 0;
+
+let hitStopTimer = 0;
+let shakeTimer = 0;
+let staticFlashTimer = 0;
+let jumpScareTimer = 0;
+let jumpScareMonster = null;
+let sonarTimer = 0;
+let sonarCooldown = 0;
+let abilityCooldown = 0;
+let activeAbilityTimer = 0;
+let hookLine = null;
+
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (gameState === 'PLAYING') {
+    if (e.code === 'Space' && playerRole === 'monster' && sonarCooldown <= 0) triggerSonar();
+    if ((e.code === 'KeyF' || e.code === 'ShiftLeft') && playerRole === 'monster' && abilityCooldown <= 0) triggerMonsterAbility();
+  }
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+canvas.addEventListener('mousedown', () => {
+  if (gameState === 'PLAYING' && playerRole === 'monster' && abilityCooldown <= 0) triggerMonsterAbility();
+});
+
+// ==================== START ROULETTE ====================
+function startRoulette() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('roulette-screen').classList.remove('hidden');
+
+  const rText = document.getElementById('roulette-text');
+  const rSub = document.getElementById('roulette-sub');
+  let ticks = 0;
+  const interval = setInterval(() => {
+    ticks++;
+    const isMon = ticks % 2 === 0;
+    rText.textContent = isMon ? '👹 MONSTER' : '🐒 GILLA';
+    rText.style.color = isMon ? '#ff2a2a' : '#22c55e';
+    if (ticks >= 14) {
+      clearInterval(interval);
+      playerRole = Math.random() < 0.45 ? 'monster' : 'gilla';
+      rText.textContent = playerRole === 'monster' ? '👹 YOU ARE THE MONSTER!' : '🐒 YOU ARE A GILLA!';
+      rText.style.color = playerRole === 'monster' ? '#ff2a2a' : '#22c55e';
+      rSub.textContent = playerRole === 'monster' ? 'Eliminate all 5 Gillas before time runs out!' : 'Survive for 2:00! Avoid the Monster!';
+      setTimeout(() => {
+        document.getElementById('roulette-screen').classList.add('hidden');
+        startRound();
+      }, 1300);
+    }
+  }, 90);
+}
+
+function startRound() {
+  if (selectedMapId === 'random') {
+    const playableMaps = MAPS.slice(1);
+    currentMap = playableMaps[Math.floor(Math.random() * playableMaps.length)];
+  } else {
+    currentMap = MAPS.find(m => m.id === selectedMapId);
+  }
+  walls = buildMapWalls(currentMap.id);
+  entities = [];
+  outlines = [];
+  particles = [];
+  roundTime = 120;
+  hitStopTimer = 0;
+  shakeTimer = 0;
+  staticFlashTimer = 0;
+  jumpScareTimer = 0;
+  sonarTimer = 3.0;
+  sonarCooldown = 18;
+  abilityCooldown = 0;
+  activeAbilityTimer = 0;
+  hookLine = null;
+
+  const monsterData = playerRole === 'monster'
+    ? MONSTERS.find(m => m.id === saveData.equippedMonster)
+    : MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+
+  entities.push({
+    type: 'monster',
+    isPlayer: playerRole === 'monster',
+    monster: monsterData,
+    x: 480,
+    y: 320,
+    r: 20,
+    vx: 0,
+    vy: 0
+  });
+
+  const spawns = [
+    { x: 75, y: 75 }, { x: 885, y: 75 },
+    { x: 75, y: 565 }, { x: 885, y: 565 },
+    { x: 480, y: 75 }
+  ];
+
+  spawns.forEach((sp, i) => {
+    const isPlayerGilla = (playerRole === 'gilla' && i === 0);
+    const furObj = isPlayerGilla
+      ? FUR_COLORS.find(f => f.id === saveData.equippedFur)
+      : FUR_COLORS[Math.floor(Math.random() * FUR_COLORS.length)];
+    const cosId = isPlayerGilla
+      ? saveData.equippedCosmetic
+      : COSMETICS[Math.floor(Math.random() * COSMETICS.length)].id;
+
+    entities.push({
+      type: 'gilla',
+      isPlayer: isPlayerGilla,
+      fur: furObj,
+      cosmetic: cosId,
+      x: sp.x,
+      y: sp.y,
+      r: 15,
+      vx: 0,
+      vy: 0,
+      stamina: 100,
+      alive: true,
+      stunTimer: 0,
+      aiDir: Math.random() * Math.PI * 2,
+      aiChangeTimer: 0
+    });
+  });
+
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('controls-hint').classList.remove('hidden');
+  document.getElementById('hud-role').textContent = playerRole === 'monster'
+    ? 'MONSTER: ' + monsterData.name.toUpperCase()
+    : 'ROLE: GILLA (' + currentMap.name.toUpperCase() + ')';
+  document.getElementById('controls-hint').textContent = playerRole === 'monster'
+    ? '[WASD] Move  •  [CLICK / F] ' + monsterData.ability + '  •  [SPACE] Sonar Ping'
+    : '[WASD] Move  •  [SHIFT] Sprint  •  Stay out of sight until 00:00!';
+
+  gameState = 'PLAYING';
+  lastTimestamp = performance.now();
+  requestAnimationFrame(gameLoop);
+}
+
+// ==================== ABILITIES & TAKEDOWNS ====================
+function triggerSonar() {
+  sonarTimer = 3.2;
+  sonarCooldown = 20;
+  playSound('sonar');
+}
+
+function triggerMonsterAbility() {
+  const mon = entities.find(e => e.type === 'monster');
+  if (!mon) return;
+  const m = mon.monster;
+  abilityCooldown = m.cd;
+  playSound('ability');
+
+  if (['grinner', 'skewer', 'drill', 'miner', 'robot'].includes(m.id)) {
+    activeAbilityTimer = m.id === 'miner' ? 2.2 : 0.7;
+  } else if (m.id === 'rot') {
+    shakeTimer = 0.4;
+    entities.forEach(g => {
+      if (g.type === 'gilla' && g.alive && Math.hypot(g.x - mon.x, g.y - mon.y) < 210) g.stunTimer = 2.2;
+    });
+  } else if (m.id === 'crush') {
+    shakeTimer = 0.5;
+    entities.forEach(g => {
+      if (g.type === 'gilla' && g.alive && Math.hypot(g.x - mon.x, g.y - mon.y) < 170) {
+        const ang = Math.atan2(g.y - mon.y, g.x - mon.x);
+        g.vx += Math.cos(ang) * 14;
+        g.vy += Math.sin(ang) * 14;
+        g.stunTimer = 1.2;
+      }
+    });
+  } else if (m.id === 'grappler') {
+    let nearest = null, bestDist = 280;
+    entities.forEach(g => {
+      if (g.type === 'gilla' && g.alive) {
+        const d = Math.hypot(g.x - mon.x, g.y - mon.y);
+        if (d < bestDist) { bestDist = d; nearest = g; }
+      }
+    });
+    if (nearest) {
+      hookLine = { x1: mon.x, y1: mon.y, x2: nearest.x, y2: nearest.y, timer: 0.35 };
+      const ang = Math.atan2(mon.y - nearest.y, mon.x - nearest.x);
+      nearest.vx = Math.cos(ang) * 18;
+      nearest.vy = Math.sin(ang) * 18;
+    }
+  }
+}
+
+function eliminateGilla(gilla, mon) {
+  gilla.alive = false;
+  playSound('takedown');
+
+  hitStopTimer = 0.09;
+  shakeTimer = 0.45;
+  staticFlashTimer = 0.25;
+  outlines.push({ x: gilla.x, y: gilla.y, angle: Math.random() * Math.PI * 2 });
+
+  for (let i = 0; i < 24; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 2 + Math.random() * 6;
+    particles.push({
+      x: gilla.x, y: gilla.y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0.5 + Math.random() * 0.4,
+      color: i % 2 === 0 ? '#ffffff' : '#111111'
+    });
+  }
+
+  if (gilla.isPlayer) {
+    jumpScareMonster = mon.monster;
+    jumpScareTimer = 0.65;
+    setTimeout(() => endRound(false, 'CAUGHT BY ' + mon.monster.name.toUpperCase()), 650);
+  }
+}
+// ==================== COLLISION HELPER ====================
+function moveWithWalls(ent, dx, dy, ignoreWalls) {
+  ent.x += dx;
+  if (!ignoreWalls) {
+    for (let i = 0; i < walls.length; i++) {
+      const w = walls[i];
+      if (ent.x + ent.r > w.x && ent.x - ent.r < w.x + w.w &&
+          ent.y + ent.r > w.y && ent.y - ent.r < w.y + w.h) {
+        if (dx > 0) ent.x = w.x - ent.r;
+        if (dx < 0) ent.x = w.x + w.w + ent.r;
+      }
+    }
+  }
+  ent.x = Math.max(25, Math.min(935, ent.x));
+
+  ent.y += dy;
+  if (!ignoreWalls) {
+    for (let i = 0; i < walls.length; i++) {
+      const w = walls[i];
+      if (ent.x + ent.r > w.x && ent.x - ent.r < w.x + w.w &&
+          ent.y + ent.r > w.y && ent.y - ent.r < w.y + w.h) {
+        if (dy > 0) ent.y = w.y - ent.r;
+        if (dy < 0) ent.y = w.y + w.h + ent.r;
+      }
+    }
+  }
+  ent.y = Math.max(25, Math.min(615, ent.y));
+}
+
+// ==================== UPDATE & RENDER LOOP ====================
+function gameLoop(timestamp) {
+  if (gameState !== 'PLAYING') return;
+  const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+  lastTimestamp = timestamp;
+
+  if (hitStopTimer > 0) {
+    hitStopTimer -= dt;
+    render();
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  update(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt) {
+  roundTime -= dt;
+  if (shakeTimer > 0) shakeTimer -= dt;
+  if (staticFlashTimer > 0) staticFlashTimer -= dt;
+  if (jumpScareTimer > 0) jumpScareTimer -= dt;
+  if (sonarTimer > 0) sonarTimer -= dt;
+  if (sonarCooldown > 0) sonarCooldown -= dt;
+  if (abilityCooldown > 0) abilityCooldown -= dt;
+  if (activeAbilityTimer > 0) activeAbilityTimer -= dt;
+  if (hookLine) { hookLine.timer -= dt; if (hookLine.timer <= 0) hookLine = null; }
+
+  particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= dt; });
+  particles = particles.filter(p => p.life > 0);
+
+  const mon = entities.find(e => e.type === 'monster');
+  const aliveGillas = entities.filter(e => e.type === 'gilla' && e.alive);
+
+  const mins = Math.max(0, Math.floor(roundTime / 60));
+  const secs = Math.max(0, Math.floor(roundTime % 60));
+  document.getElementById('hud-timer').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  document.getElementById('hud-status').textContent = playerRole === 'monster'
+    ? 'GILLAS LEFT: ' + aliveGillas.length + '/5  |  SONAR: ' + (sonarCooldown <= 0 ? 'READY [SPACE]' : Math.ceil(sonarCooldown) + 's')
+    : 'SURVIVORS: ' + aliveGillas.length + '/5';
+
+  if (aliveGillas.length === 0) {
+    endRound(playerRole === 'monster', 'ALL GILLAS ELIMINATED');
+    return;
+  }
+  if (roundTime <= 0) {
+    endRound(playerRole === 'gilla', 'TIME EXPIRED — SURVIVORS ESCAPED');
+    return;
+  }
+
+  if (mon) {
+    let mx = 0, my = 0;
+    let spd = mon.monster.speed;
+    if (activeAbilityTimer > 0) spd *= 1.85;
+
+    if (mon.isPlayer) {
+      if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    } else {
+      if (sonarCooldown <= 0) triggerSonar();
+      let target = null, best = Infinity;
+      aliveGillas.forEach(g => {
+        const d = Math.hypot(g.x - mon.x, g.y - mon.y);
+        if (d < best) { best = d; target = g; }
+      });
+      if (target) {
+        const ang = Math.atan2(target.y - mon.y, target.x - mon.x);
+        mx = Math.cos(ang);
+        my = Math.sin(ang);
+        if (best < 170 && abilityCooldown <= 0) triggerMonsterAbility();
+      }
+    }
+    const len = Math.hypot(mx, my) || 1;
+    if (mx !== 0 || my !== 0) {
+      const phaseThrough = (mon.monster.id === 'robot' && activeAbilityTimer > 0);
+      moveWithWalls(mon, (mx / len) * spd, (my / len) * spd, phaseThrough);
+    }
+  }
+
+  aliveGillas.forEach(g => {
+    if (g.stunTimer > 0) { g.stunTimer -= dt; return; }
+    if (Math.hypot(g.vx, g.vy) > 0.2) {
+      moveWithWalls(g, g.vx, g.vy, false);
+      g.vx *= 0.82;
+      g.vy *= 0.82;
+    }
+
+    let gx = 0, gy = 0;
+    let spd = 2.65;
+
+    if (g.isPlayer) {
+      if (keys['KeyW'] || keys['ArrowUp']) gy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) gy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) gx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) gx += 1;
+
+      if ((keys['ShiftLeft'] || keys['ShiftRight']) && g.stamina > 0 && (gx !== 0 || gy !== 0)) {
+        spd = 3.9;
+        g.stamina = Math.max(0, g.stamina - 38 * dt);
+      } else {
+        g.stamina = Math.min(100, g.stamina + 20 * dt);
+      }
+    } else {
+      const distToMon = Math.hypot(mon.x - g.x, mon.y - g.y);
+      if (distToMon < 230) {
+        const away = Math.atan2(g.y - mon.y, g.x - mon.x);
+        gx = Math.cos(away);
+        gy = Math.sin(away);
+        spd = 3.2;
+      } else {
+        g.aiChangeTimer -= dt;
+        if (g.aiChangeTimer <= 0) {
+          g.aiDir = Math.random() * Math.PI * 2;
+          g.aiChangeTimer = 1.2 + Math.random() * 1.8;
+        }
+        gx = Math.cos(g.aiDir);
+        gy = Math.sin(g.aiDir);
+      }
+    }
+
+    const glen = Math.hypot(gx, gy) || 1;
+    if (gx !== 0 || gy !== 0) moveWithWalls(g, (gx / glen) * spd, (gy / glen) * spd, false);
+    if (mon && Math.hypot(g.x - mon.x, g.y - mon.y) < g.r + mon.r - 2) eliminateGilla(g, mon);
+  });
+}
+function render() {
+  ctx.save();
+  if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
+
+  ctx.fillStyle = currentMap.bg;
+  ctx.fillRect(0, 0, 960, 640);
+
+  ctx.strokeStyle = currentMap.floorLine;
+  ctx.lineWidth = 1;
+  for (let x = 0; x < 960; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 640); ctx.stroke(); }
+  for (let y = 0; y < 640; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(960, y); ctx.stroke(); }
+
+  outlines.forEach(o => {
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.angle);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.moveTo(-10, 4); ctx.lineTo(-24, 18);
+    ctx.moveTo(10, 4); ctx.lineTo(24, 18);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  ctx.fillStyle = currentMap.wall;
+  walls.forEach(w => {
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(w.x, w.y, w.w, w.h);
+  });
+
+  if (hookLine) {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(hookLine.x1, hookLine.y1);
+    ctx.lineTo(hookLine.x2, hookLine.y2);
+    ctx.stroke();
+  }
+
+  entities.forEach(e => {
+    if (e.type === 'gilla' && e.alive) {
+      drawGilla(e.x, e.y, 44, e.fur, e.cosmetic);
+      if (e.isPlayer) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(e.x - 18, e.y - 32, 36, 5);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(e.x - 18, e.y - 32, 36 * (e.stamina / 100), 5);
+      }
+    }
+  });
+
+  const mon = entities.find(e => e.type === 'monster');
+  if (mon) drawMonster(mon.x, mon.y, 54, sprites[mon.monster.id], mon.monster.color);
+
+  particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  });
+
+  const viewer = entities.find(e => e.isPlayer) || mon;
+  if (viewer) {
+    const grad = ctx.createRadialGradient(viewer.x, viewer.y, 65, viewer.x, viewer.y, playerRole === 'monster' ? 260 : 210);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.93)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 960, 640);
+  }
+
+  if (sonarTimer > 0) {
+    entities.forEach(e => {
+      if ((playerRole === 'monster' && e.type === 'gilla' && e.alive) ||
+          (playerRole === 'gilla' && e.type === 'monster')) {
+        ctx.strokeStyle = e.type === 'monster' ? '#ff2a2a' : '#22c55e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 24 + Math.sin(performance.now() / 80) * 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    });
+  }
+
+  if (staticFlashTimer > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    for (let i = 0; i < 40; i++) ctx.fillRect(Math.random() * 960, Math.random() * 640, Math.random() * 140, 4);
+  }
+
+  if (jumpScareTimer > 0 && jumpScareMonster) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(0, 0, 960, 640);
+    const sp = sprites[jumpScareMonster.id];
+    const jitterX = (Math.random() - 0.5) * 30;
+    const jitterY = (Math.random() - 0.5) * 30;
+    if (sp && sp.loaded) {
+      ctx.drawImage(sp, 280 + jitterX, 100 + jitterY, 400, 400);
+    } else {
+      ctx.fillStyle = '#ff2a2a';
+      ctx.font = 'bold 64px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(jumpScareMonster.name.toUpperCase(), 480 + jitterX, 320 + jitterY);
+    }
+  }
+
+  ctx.restore();
+}
+function drawGilla(x, y, size, fur, cosmeticId) {
+  ctx.save();
+  const sprite = sprites.gilla;
+  if (sprite && sprite.loaded) {
+    ctx.filter = 'hue-rotate(' + fur.hue + 'deg) saturate(' + fur.sat + '%) brightness(' + fur.bright + '%)';
+    ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+    ctx.filter = 'none';
+  } else {
+    ctx.fillStyle = fur.hex;
+    ctx.beginPath();
+    ctx.arc(x, y, size * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = fur.hex;
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.25, y); ctx.lineTo(x - size * 0.5, y + size * 0.35);
+    ctx.moveTo(x + size * 0.25, y); ctx.lineTo(x + size * 0.5, y + size * 0.35);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 6, y - 5, 4, 4);
+    ctx.fillRect(x + 2, y - 5, 4, 4);
+  }
+  drawCosmetic(x, y, cosmeticId);
+  ctx.restore();
+}
+
+function drawCosmetic(x, y, id) {
+  if (!id || id === 'none') return;
+  ctx.save();
+  if (id === 'tophat') {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(x - 11, y - 16, 22, 3);
+    ctx.fillRect(x - 7, y - 27, 14, 11);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(x - 7, y - 19, 14, 2);
+  } else if (id === 'partyhat') {
+    ctx.fillStyle = '#ec4899';
+    ctx.beginPath(); ctx.moveTo(x - 7, y - 14); ctx.lineTo(x + 7, y - 14); ctx.lineTo(x, y - 28); ctx.fill();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(x, y - 29, 2.5, 0, Math.PI * 2); ctx.fill();
+  } else if (id === 'crown') {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y - 14); ctx.lineTo(x - 9, y - 23); ctx.lineTo(x - 4, y - 18);
+    ctx.lineTo(x, y - 24); ctx.lineTo(x + 4, y - 18); ctx.lineTo(x + 9, y - 23);
+    ctx.lineTo(x + 9, y - 14); ctx.fill();
+  } else if (id === 'cowboy') {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(x - 14, y - 15, 28, 3);
+    ctx.fillRect(x - 7, y - 22, 14, 7);
+  } else if (id === 'ushanka') {
+    ctx.fillStyle = '#57534e';
+    ctx.fillRect(x - 10, y - 21, 20, 8);
+    ctx.fillRect(x - 12, y - 15, 4, 9);
+    ctx.fillRect(x + 8, y - 15, 4, 9);
+  } else if (id === 'halo') {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(x, y - 24, 9, 3, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (id === 'horns') {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.moveTo(x - 7, y - 14); ctx.lineTo(x - 11, y - 23); ctx.lineTo(x - 3, y - 15); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 7, y - 14); ctx.lineTo(x + 11, y - 23); ctx.lineTo(x + 3, y - 15); ctx.fill();
+  } else if (id === 'shades') {
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(x - 9, y - 11, 8, 5);
+    ctx.fillRect(x + 1, y - 11, 8, 5);
+    ctx.fillRect(x - 1, y - 10, 2, 2);
+  } else if (id === 'nvg') {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x - 10, y - 12, 20, 6);
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.arc(x - 6, y - 9, 2.2, 0, Math.PI * 2);
+    ctx.arc(x, y - 11, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + 6, y - 9, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === 'monocle') {
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x + 4, y - 8, 3.5, 0, Math.PI * 2); ctx.stroke();
+  } else if (id === 'flashlight') {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x - 5, y - 16, 10, 4);
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(x, y - 14, 2.5, 0, Math.PI * 2); ctx.fill();
+  } else if (id === 'chain') {
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y + 1, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+  } else if (id === 'backpack') {
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(x - 9, y - 2, 18, 10);
+  } else if (id === 'bowtie') {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 6, y - 2); ctx.lineTo(x - 6, y + 6); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x + 6, y - 2); ctx.lineTo(x + 6, y + 6); ctx.fill();
+  } else if (id === 'scarf') {
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(x - 9, y - 1, 18, 4);
+    ctx.fillRect(x + 3, y + 2, 4, 8);
+  }
+  ctx.restore();
+}
+
+function drawMonster(x, y, size, sprite, fallbackColor) {
+  if (sprite && sprite.loaded) {
+    ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+  } else {
+    ctx.fillStyle = fallbackColor;
+    ctx.beginPath();
+    ctx.arc(x, y, size * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = fallbackColor;
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.25, y); ctx.lineTo(x - size * 0.5, y + size * 0.35);
+    ctx.moveTo(x + size * 0.25, y); ctx.lineTo(x + size * 0.5, y + size * 0.35);
+    ctx.stroke();
+    ctx.fillStyle = '#ff2a2a';
+    ctx.fillRect(x - 6, y - 5, 4, 4);
+    ctx.fillRect(x + 2, y - 5, 4, 4);
+  }
+}
+
+// ==================== END ROUND & REWARDS ====================
+function endRound(won, reason) {
+  gameState = 'END';
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('controls-hint').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+
+  const title = document.getElementById('end-title');
+  const reasonEl = document.getElementById('end-reason');
+  const rewardEl = document.getElementById('end-reward');
+
+  let earned = 0;
+  if (won) {
+    title.textContent = 'VICTORY!';
+    title.style.color = '#22c55e';
+    earned = playerRole === 'monster' ? 150 : 100;
+  } else {
+    title.textContent = 'SIGNAL LOST';
+    title.style.color = '#ff2a2a';
+    earned = 25;
+  }
+
+  saveData.coins += earned;
+  saveGame();
+
+  reasonEl.textContent = reason;
+  rewardEl.textContent = '+' + earned + ' Monke Coins (Total: ' + saveData.coins + ')';
+}
+
+function returnToMenu() {
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+  initUI();
+}
+
+initUI();
+</script>
+</body>
+</html>
