@@ -11,7 +11,6 @@
     color: #f0f0f0;
     font-family: 'Courier New', Courier, monospace;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     height: 100vh;
@@ -26,7 +25,7 @@
     border: 3px solid #2a2a32;
     background: #000;
   }
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   .overlay {
     position: absolute;
     inset: 0;
@@ -40,45 +39,45 @@
     z-index: 10;
   }
   .hidden { display: none !important; }
-  h1 { font-size: 42px; letter-spacing: 4px; color: #ff2a2a; text-shadow: 3px 3px 0 #000; margin-bottom: 6px; }
-  .subtitle { color: #999; margin-bottom: 14px; font-size: 13px; }
+  h1 { font-size: 40px; letter-spacing: 4px; color: #ff2a2a; text-shadow: 3px 3px 0 #000; margin-bottom: 6px; }
+  .subtitle { color: #999; margin-bottom: 12px; font-size: 13px; }
   .coin-bar {
-    position: absolute; top: 12px; right: 16px;
+    position: absolute; top: 10px; right: 14px;
     background: #18181f; border: 2px solid #eab308; color: #facc15;
-    padding: 6px 12px; font-weight: bold; font-size: 14px; border-radius: 6px;
+    padding: 5px 10px; font-weight: bold; font-size: 13px; border-radius: 6px;
   }
   .btn {
     background: #1f1f26; color: #fff; border: 2px solid #555;
-    padding: 10px 20px; font-family: inherit; font-size: 15px; font-weight: bold;
-    cursor: pointer; margin: 5px; text-transform: uppercase;
+    padding: 9px 18px; font-family: inherit; font-size: 14px; font-weight: bold;
+    cursor: pointer; margin: 4px; text-transform: uppercase;
   }
   .btn:hover { background: #ff2a2a; border-color: #ff2a2a; color: #000; }
-  .btn-play { background: #22c55e; border-color: #22c55e; color: #051b0d; font-size: 18px; padding: 12px 28px; }
-  .tab-row { display: flex; gap: 6px; margin-bottom: 10px; }
-  .tab-btn { padding: 7px 14px; background: #181820; border: 2px solid #333; color: #aaa; font-family: inherit; font-weight: bold; cursor: pointer; }
+  .btn-play { background: #22c55e; border-color: #22c55e; color: #051b0d; font-size: 17px; padding: 11px 26px; }
+  .tab-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tab-btn { padding: 6px 12px; background: #181820; border: 2px solid #333; color: #aaa; font-family: inherit; font-weight: bold; cursor: pointer; font-size: 12px; }
   .tab-btn.active { border-color: #22c55e; color: #22c55e; background: #112418; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 880px; max-height: 380px; overflow-y: auto; padding: 4px; margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 880px; max-height: 360px; overflow-y: auto; padding: 4px; margin-bottom: 8px; }
   .grid-5 { grid-template-columns: repeat(5, 1fr); }
-  .card { background: #141419; border: 2px solid #2e2e38; padding: 8px; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .card { background: #141419; border: 2px solid #2e2e38; padding: 7px; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
   .card.selected { border-color: #22c55e; background: #132419; }
   .card.locked { opacity: 0.78; }
-  .card img, .card .fallback-icon { width: 48px; height: 48px; object-fit: contain; margin-bottom: 4px; }
-  .card-title { font-weight: bold; font-size: 13px; margin-bottom: 2px; }
-  .card-ability { font-size: 10px; color: #aaa; margin-bottom: 5px; min-height: 24px; }
-  .card-price { font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 4px; background: #222; color: #facc15; }
+  .card .sprite-preview, .card .fallback-icon { width: 44px; height: 44px; margin-bottom: 4px; }
+  .card-title { font-weight: bold; font-size: 12px; margin-bottom: 2px; }
+  .card-ability { font-size: 10px; color: #aaa; margin-bottom: 4px; min-height: 22px; }
+  .card-price { font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 4px; background: #222; color: #facc15; }
   .card-price.owned { color: #4ade80; }
-  .map-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; }
-  .map-btn { padding: 7px 12px; font-size: 13px; border: 2px solid #333; background: #141419; color: #ccc; cursor: pointer; font-family: inherit; font-weight: bold; }
+  .map-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
+  .map-btn { padding: 6px 10px; font-size: 12px; border: 2px solid #333; background: #141419; color: #ccc; cursor: pointer; font-family: inherit; font-weight: bold; }
   .map-btn.active { border-color: #eab308; color: #facc15; background: #242011; }
-  #hud { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; font-size: 14px; font-weight: bold; text-shadow: 2px 2px 0 #000; z-index: 5; }
+  #hud { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; font-size: 13px; font-weight: bold; text-shadow: 2px 2px 0 #000; z-index: 5; }
   @media (max-width: 900px) {
-    h1 { font-size: 26px; }
-    .coin-bar { font-size: 11px; padding: 4px 8px; top: 8px; right: 10px; }
+    h1 { font-size: 24px; }
+    .coin-bar { font-size: 11px; padding: 4px 8px; top: 6px; right: 8px; }
     .btn { padding: 6px 12px; font-size: 12px; }
     .btn-play { padding: 8px 18px; font-size: 14px; }
     .map-btn { padding: 4px 7px; font-size: 10px; }
-    .grid { max-height: 190px; }
-    .card img, .card .fallback-icon { width: 28px; height: 28px; font-size: 16px; }
+    .grid { max-height: 185px; }
+    .card .sprite-preview, .card .fallback-icon { width: 26px; height: 26px; font-size: 15px; }
     #hud { font-size: 11px; }
   }
 </style>
@@ -103,7 +102,7 @@
   </div>
   <div id="shop-screen" class="overlay hidden">
     <div class="coin-bar">🪙 <span id="shop-coin-display">0</span> Monke Coins</div>
-    <h2 style="color:#ff2a2a; margin-bottom: 6px; font-size:18px;">MONKE SHOP & LOCKER</h2>
+    <h2 style="color:#ff2a2a; margin-bottom: 6px; font-size:16px;">MONKE SHOP & LOCKER</h2>
     <div class="tab-row">
       <button class="tab-btn active" id="tab-monsters" onclick="switchShopTab('monsters')">👹 MONSTERS (8)</button>
       <button class="tab-btn" id="tab-fur" onclick="switchShopTab('fur')">🎨 FUR (8)</button>
@@ -113,14 +112,14 @@
     <button class="btn" onclick="closeShop()">← BACK</button>
   </div>
   <div id="roulette-screen" class="overlay hidden">
-    <div style="font-size: 16px; color: #aaa; margin-bottom: 10px;">SELECTING ROLE...</div>
-    <div id="roulette-text" style="font-size: 38px; font-weight: bold; color: #facc15;">GILLA</div>
-    <div id="roulette-sub" style="margin-top: 10px; color: #888; font-size: 13px;"></div>
+    <div style="font-size: 15px; color: #aaa; margin-bottom: 8px;">SELECTING ROLE...</div>
+    <div id="roulette-text" style="font-size: 34px; font-weight: bold; color: #facc15;">GILLA</div>
+    <div id="roulette-sub" style="margin-top: 8px; color: #888; font-size: 12px;"></div>
   </div>
   <div id="end-screen" class="overlay hidden">
     <h1 id="end-title">SIGNAL LOST</h1>
     <div id="end-reason" class="subtitle"></div>
-    <div id="end-reward" style="font-size: 18px; color: #facc15; margin-bottom: 16px;">+0 Monke Coins</div>
+    <div id="end-reward" style="font-size: 17px; color: #facc15; margin-bottom: 14px;">+0 Monke Coins</div>
     <div>
       <button class="btn btn-play" onclick="startRoulette()">NEXT ROUND</button>
       <button class="btn" onclick="returnToMenu()">MAIN MENU</button>
@@ -192,13 +191,18 @@ function saveGame() {
 
 const sprites = {};
 function loadSprite(key, src) {
-  const img = new Image(); img.loaded = false;
-  img.onload = () => { img.loaded = true; };
-  img.src = src; sprites[key] = img;
+  const img = new Image();
+  img.loaded = false;
+  img.frames = 1;
+  img.onload = () => {
+    img.loaded = true;
+    img.frames = Math.max(1, Math.round(img.width / img.height));
+  };
+  img.src = src;
+  sprites[key] = img;
 }
 loadSprite('gilla', 'assets/gilla.png');
 MONSTERS.forEach(m => loadSprite(m.id, m.file));
-
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSound(type) {
   if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -224,6 +228,7 @@ function playSound(type) {
     osc.start(now); osc.stop(now + 0.25);
   }
 }
+
 let selectedMapId = 'random';
 let currentShopTab = 'monsters';
 
@@ -280,8 +285,10 @@ function renderShop() {
     MONSTERS.forEach(m => {
       const owned = saveData.unlockedMonsters.includes(m.id);
       const equipped = saveData.equippedMonster === m.id;
-      const iconHtml = '<img src="' + m.file + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
-        '<div class="fallback-icon" style="display:none; background:' + m.color + '; border-radius:50%; align-items:center; justify-content:center; font-size:22px;">👹</div>';
+      const sp = sprites[m.id];
+      const iconHtml = (sp && sp.loaded)
+        ? '<div class="sprite-preview" style="background:url(' + m.file + ') 0 0 / ' + (sp.frames * 100) + '% 100% no-repeat; image-rendering:pixelated;"></div>'
+        : '<div class="fallback-icon" style="display:flex; background:' + m.color + '; border-radius:50%; align-items:center; justify-content:center; font-size:22px;">👹</div>';
       grid.appendChild(buildShopCard(iconHtml, m.name, m.ability, owned, equipped, m.price, () => {
         if (owned) { saveData.equippedMonster = m.id; saveGame(); renderShop(); }
         else if (saveData.coins >= m.price) {
@@ -439,7 +446,7 @@ function startRound() {
 
   entities.push({
     type: 'monster', isPlayer: playerRole === 'monster',
-    monster: monsterData, x: 480, y: 320, r: 20, vx: 0, vy: 0
+    monster: monsterData, x: 480, y: 320, r: 20, vx: 0, vy: 0, moving: false
   });
 
   const spawns = [
@@ -458,7 +465,7 @@ function startRound() {
 
     entities.push({
       type: 'gilla', isPlayer: isPlayerGilla, fur: furObj, cosmetic: cosId,
-      x: sp.x, y: sp.y, r: 15, vx: 0, vy: 0, stamina: 100,
+      x: sp.x, y: sp.y, r: 15, vx: 0, vy: 0, stamina: 100, moving: false,
       alive: true, stunTimer: 0, aiDir: Math.random() * Math.PI * 2, aiChangeTimer: 0
     });
   });
@@ -628,13 +635,14 @@ function update(dt) {
       }
     }
     const len = Math.hypot(mx, my) || 1;
-    if (mx !== 0 || my !== 0) {
+    mon.moving = (mx !== 0 || my !== 0);
+    if (mon.moving) {
       moveWithWalls(mon, (mx / len) * spd, (my / len) * spd, mon.monster.id === 'robot' && activeAbilityTimer > 0);
     }
   }
 
   aliveGillas.forEach(g => {
-    if (g.stunTimer > 0) { g.stunTimer -= dt; return; }
+    if (g.stunTimer > 0) { g.stunTimer -= dt; g.moving = false; return; }
     if (Math.hypot(g.vx, g.vy) > 0.2) {
       moveWithWalls(g, g.vx, g.vy, false); g.vx *= 0.82; g.vy *= 0.82;
     }
@@ -661,7 +669,8 @@ function update(dt) {
       }
     }
     const glen = Math.hypot(gx, gy) || 1;
-    if (gx !== 0 || gy !== 0) moveWithWalls(g, (gx / glen) * spd, (gy / glen) * spd, false);
+    g.moving = (gx !== 0 || gy !== 0);
+    if (g.moving) moveWithWalls(g, (gx / glen) * spd, (gy / glen) * spd, false);
     if (mon && Math.hypot(g.x - mon.x, g.y - mon.y) < g.r + mon.r - 2) eliminateGilla(g, mon);
   });
 }
@@ -696,7 +705,7 @@ function render() {
 
   entities.forEach(e => {
     if (e.type === 'gilla' && e.alive) {
-      drawGilla(e.x, e.y, 44, e.fur, e.cosmetic);
+      drawGilla(e.x, e.y, 44, e.fur, e.cosmetic, e.moving);
       if (e.isPlayer) {
         ctx.fillStyle = '#000'; ctx.fillRect(e.x - 18, e.y - 32, 36, 5);
         ctx.fillStyle = '#22c55e'; ctx.fillRect(e.x - 18, e.y - 32, 36 * (e.stamina / 100), 5);
@@ -705,7 +714,7 @@ function render() {
   });
 
   const mon = entities.find(e => e.type === 'monster');
-  if (mon) drawMonster(mon.x, mon.y, 54, sprites[mon.monster.id], mon.monster.color);
+  if (mon) drawMonster(mon.x, mon.y, 56, sprites[mon.monster.id], mon.monster, mon.moving);
 
   drawKillAnims(0.016);
 
@@ -736,8 +745,10 @@ function render() {
     ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, 0, 960, 640);
     const sp = sprites[jumpScareMonster.id];
     const jx = (Math.random() - 0.5) * 30, jy = (Math.random() - 0.5) * 30;
-    if (sp && sp.loaded) ctx.drawImage(sp, 280 + jx, 100 + jy, 400, 400);
-    else {
+    if (sp && sp.loaded) {
+      const fw = sp.width / sp.frames;
+      ctx.drawImage(sp, 0, 0, fw, sp.height, 280 + jx, 100 + jy, 400, 400);
+    } else {
       ctx.fillStyle = '#ff2a2a'; ctx.font = 'bold 64px Courier New'; ctx.textAlign = 'center';
       ctx.fillText(jumpScareMonster.name.toUpperCase(), 480 + jx, 320 + jy);
     }
@@ -800,16 +811,18 @@ function drawKillAnims(dt) {
   }
 }
 
-function drawGilla(x, y, size, fur, cosmeticId) {
+function drawGilla(x, y, size, fur, cosmeticId, moving) {
   ctx.save();
   const t = performance.now() / 110;
-  const swing = Math.sin(t) * 8;
-  const bob = Math.abs(Math.cos(t)) * 3;
+  const swing = moving ? Math.sin(t) * 8 : 0;
+  const bob = moving ? Math.abs(Math.cos(t)) * 3 : 0;
 
   const sprite = sprites.gilla;
   if (sprite && sprite.loaded) {
+    const fw = sprite.width / sprite.frames;
+    const frameIdx = moving ? Math.floor(performance.now() / 140) % sprite.frames : 0;
     ctx.filter = 'hue-rotate(' + fur.hue + 'deg) saturate(' + fur.sat + '%) brightness(' + fur.bright + '%)';
-    ctx.drawImage(sprite, x - size / 2, y - size / 2 - bob, size, size);
+    ctx.drawImage(sprite, frameIdx * fw, 0, fw, sprite.height, x - size / 2, y - size / 2 - bob, size, size);
     ctx.filter = 'none';
   } else {
     ctx.translate(x, y - bob);
@@ -890,20 +903,84 @@ function drawCosmetic(x, y, id) {
   ctx.restore();
 }
 
-function drawMonster(x, y, size, sprite, fallbackColor) {
+function drawMonster(x, y, size, sprite, mData, moving) {
+  ctx.save();
+  const t = performance.now() / 95;
+  const swing = moving ? Math.sin(t) * 10 : 0;
+  const bob = moving ? Math.abs(Math.cos(t)) * 3 : 0;
+
   if (sprite && sprite.loaded) {
-    ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
-  } else {
-    ctx.fillStyle = fallbackColor;
-    ctx.beginPath(); ctx.arc(x, y, size * 0.34, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 5; ctx.strokeStyle = fallbackColor;
-    ctx.beginPath();
-    ctx.moveTo(x - size * 0.25, y); ctx.lineTo(x - size * 0.5, y + size * 0.35);
-    ctx.moveTo(x + size * 0.25, y); ctx.lineTo(x + size * 0.5, y + size * 0.35);
-    ctx.stroke();
-    ctx.fillStyle = '#ff2a2a';
-    ctx.fillRect(x - 6, y - 5, 4, 4); ctx.fillRect(x + 2, y - 5, 4, 4);
+    const fw = sprite.width / sprite.frames;
+    const frameIdx = moving ? Math.floor(performance.now() / 130) % sprite.frames : 0;
+    ctx.drawImage(sprite, frameIdx * fw, 0, fw, sprite.height, x - size / 2, y - size / 2 - bob, size, size);
+    ctx.restore();
+    return;
   }
+
+  ctx.translate(x, y - bob);
+  const id = mData.id;
+  const col = mData.color;
+
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(-17, -8, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(17, -8, 6, 0, Math.PI * 2); ctx.fill();
+
+  ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.strokeStyle = col;
+  ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(-28, 18 + swing); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14, 2); ctx.lineTo(28, 18 - swing); ctx.stroke();
+
+  if (id === 'drill') {
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.moveTo(24, 14 - swing); ctx.lineTo(42, 24 - swing); ctx.lineTo(20, 26 - swing); ctx.fill();
+  } else if (id === 'skewer') {
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-28, 18 + swing); ctx.lineTo(-38, 30 + swing); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28, 18 - swing); ctx.lineTo(38, 30 - swing); ctx.stroke();
+  } else if (id === 'miner') {
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(22, 10 - swing); ctx.lineTo(36, 26 - swing); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28, 30 - swing); ctx.lineTo(42, 18 - swing); ctx.stroke();
+  } else if (id === 'crush') {
+    ctx.fillStyle = '#475569'; ctx.fillRect(20, 14 - swing, 16, 12);
+  } else if (id === 'grappler') {
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(30, 22 - swing, 6, 0, Math.PI * 1.4); ctx.stroke();
+  }
+
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.beginPath(); ctx.ellipse(0, 4, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (id === 'skewer' || id === 'drill') {
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(-16, -24); ctx.lineTo(-4, -15); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10, -12); ctx.lineTo(16, -24); ctx.lineTo(4, -15); ctx.fill();
+  }
+
+  if (id === 'miner') {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(0, -14, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = id === 'rot' ? '#000000' : (id === 'robot' ? '#38bdf8' : '#ff1e1e');
+  ctx.beginPath(); ctx.arc(-6, -5, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, -5, 3.2, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = id === 'rot' ? '#000000' : '#ffffff';
+  if (id === 'grinner') {
+    ctx.fillRect(-9, 3, 18, 5);
+    ctx.fillStyle = '#000';
+    for (let tx = -7; tx <= 7; tx += 4) ctx.fillRect(tx, 3, 1.5, 5);
+  } else if (id === 'rot') {
+    ctx.beginPath(); ctx.ellipse(0, 6, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillRect(-6, 4, 3, 3);
+    ctx.fillRect(3, 4, 3, 3);
+  }
+
+  ctx.restore();
 }
 
 function endRound(won, reason) {
